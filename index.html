@@ -2,242 +2,323 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>麻城痞子杠 计算器</title>
 <style>
   :root {
-    --bg: #1a2e1a;
-    --card: #f5f0e6;
-    --card-dark: #e8e0cc;
+    --bg: #12291b;
+    --bg2: #1e4029;
+    --card: #faf6ec;
+    --card-dark: #f0e8d5;
     --red: #c0392b;
+    --red-dark: #a52f23;
     --gold: #d4a017;
+    --gold-light: #ffd866;
     --green: #27ae60;
     --dark-green: #1e7a3e;
-    --text: #2c2c2c;
-    --text-light: #666;
-    --border: #ccc;
-    --shadow: rgba(0,0,0,0.15);
-    --radius: 12px;
+    --text: #2a2a28;
+    --text-light: #6e6a60;
+    --border: #d8cfba;
+    --shadow: 0 3px 12px rgba(0,0,0,0.18);
+    --radius: 14px;
   }
   * { margin:0; padding:0; box-sizing: border-box; }
   body {
     font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: var(--bg);
+    background: linear-gradient(160deg, var(--bg2) 0%, var(--bg) 55%);
+    background-attachment: fixed;
     min-height: 100vh;
     padding: 12px;
-    padding-bottom: 80px;
+    padding-bottom: 92px;
   }
-  h1 { text-align: center; color: var(--gold); font-size: 1.4rem; margin-bottom: 12px; letter-spacing: 2px; }
-  .card { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px var(--shadow); }
+  .app { max-width: 480px; margin: 0 auto; }
+  .app-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 6px 4px 14px;
+  }
+  .app-header h1 { color: var(--gold-light); font-size: 1.32rem; letter-spacing: 1.5px; line-height: 1.3; }
+  .app-header .sub { font-size: 0.72rem; color: rgba(255,255,255,0.55); margin-top: 3px; letter-spacing: 0.5px; }
+  .btn-reset {
+    flex-shrink: 0; padding: 7px 11px; border: 1px solid rgba(255,216,102,0.45);
+    border-radius: 8px; background: rgba(255,255,255,0.08); color: var(--gold-light);
+    font-size: 0.76rem; cursor: pointer;
+  }
+  .btn-reset:active { transform: scale(0.96); }
+  .card { background: var(--card); border-radius: var(--radius); padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow); }
   .section-title {
-    font-size: 0.9rem; font-weight: 700; color: var(--dark-green);
-    margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--gold);
-    display: flex; align-items: center; gap: 6px;
+    font-size: 0.92rem; font-weight: 700; color: var(--dark-green);
+    margin-bottom: 11px; padding-bottom: 8px; border-bottom: 2px solid var(--gold);
+    display: flex; align-items: center; gap: 7px;
   }
-  .section-title .icon { font-size: 1.1rem; }
+  .section-title .icon { font-size: 1.05rem; }
+  .section-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 6px;
+    background: var(--dark-green); color: #fff; font-size: 0.68rem; font-weight: 700;
+  }
   label { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--text); cursor: pointer; }
   input[type="number"] {
-    width: 70px; padding: 6px 8px; border: 1.5px solid var(--border);
+    width: 70px; padding: 7px 8px; border: 1.5px solid var(--border);
     border-radius: 8px; font-size: 0.95rem; text-align: center;
     background: #fff; color: var(--text);
     -moz-appearance: textfield;
   }
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
-  .input-row { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; flex-wrap: wrap; gap: 6px; }
-  .input-row label { padding: 4px 0; }
+  .input-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; flex-wrap: wrap; gap: 6px; }
+  .input-row label { padding: 4px 0; font-weight: 600; }
   .unit { font-size: 0.85rem; color: var(--text-light); }
+  .quick-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .quick-row .quick-label { font-size: 0.76rem; color: var(--text-light); }
+  .quick-btn {
+    background: #fff; border: 1px solid var(--border); border-radius: 6px;
+    padding: 4px 10px; cursor: pointer; font-size: 0.78rem; color: var(--text);
+  }
+  .quick-btn.active { background: var(--dark-green); color: #fff; border-color: var(--dark-green); font-weight: 700; }
+  .quick-btn:active { transform: scale(0.95); }
+  .price-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    margin-top: 10px; padding: 8px; border-radius: 9px;
+    background: var(--card-dark); border: 1px dashed var(--border);
+  }
+  .price-cell { text-align: center; }
+  .price-cell .p-count { font-size: 0.7rem; color: var(--text-light); }
+  .price-cell .p-amount { font-size: 0.88rem; font-weight: 700; color: var(--red); margin-top: 2px; }
+  .price-cell.cap .p-amount { color: var(--red-dark); }
   .gang-box {
     background: rgba(255,255,255,0.6);
     border: 1.5px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 8px;
+    border-radius: 8px; padding: 6px 8px;
     display: flex; align-items: center; gap: 6px;
   }
   .gang-box span { font-size: 0.78rem; color: var(--text-light); white-space: nowrap; }
   .gang-box input { width: 38px; border: none; border-top: 1.5px solid var(--border); border-bottom: 1.5px solid var(--border); border-radius: 0; padding: 3px 2px; }
-  .gang-box .btn-sm {
-    width: 24px; height: 24px; border: none; border-radius: 5px;
-    font-size: 0.95rem; font-weight: 700; cursor: pointer;
-    background: var(--dark-green); color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    user-select: none;
-  }
-  .gang-box .btn-sm.minus { background: #aaa; }
-  .gang-box .btn-sm:active { transform: scale(0.92); }
-  .counter-btn {
+  .gang-box .btn-sm, .gang-grid-item .gang-row .btn-sm {
     width: 30px; height: 30px; border: none; border-radius: 6px;
-    font-size: 1.1rem; font-weight: 700; cursor: pointer;
-    background: var(--dark-green); color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    user-select: none;
-  }
-  .counter-btn:active { transform: scale(0.95); }
-  .counter-btn.minus { background: #aaa; }
-  .gang-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-  }
-  .gang-grid-item {
-    background: #fff; border: 1.5px solid var(--border);
-    border-radius: 8px; padding: 6px 8px;
-  }
-  .gang-grid-item label { font-size: 0.78rem; color: var(--text-light); display: block; margin-bottom: 4px; }
-  .gang-grid-item .gang-row {
-    display: flex; align-items: center; gap: 4px;
-  }
-  .gang-grid-item .gang-row input { width: 36px; border: none; border-top: 1.5px solid var(--border); border-bottom: 1.5px solid var(--border); border-radius: 0; text-align: center; padding: 3px; }
-  .gang-grid-item .gang-row .btn-sm {
-    width: 24px; height: 24px; border: none; border-radius: 5px;
-    font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
     background: var(--dark-green); color: #fff;
     display: flex; align-items: center; justify-content: center; user-select: none;
   }
-  .gang-grid-item .gang-row .btn-sm.minus { background: #aaa; }
-  .gang-grid-item .gang-row .btn-sm:disabled,
-  .gang-grid-item .gang-row .btn-sm.disabled {
+  .gang-box .btn-sm.minus, .gang-grid-item .gang-row .btn-sm.minus { background: #9c988e; }
+  .gang-box .btn-sm:active, .gang-grid-item .gang-row .btn-sm:active { transform: scale(0.92); }
+  .gang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .gang-grid-item {
+    background: #fff; border: 1.5px solid var(--border);
+    border-radius: 9px; padding: 8px 9px;
+  }
+  .gang-grid-item label { font-size: 0.78rem; color: var(--text-light); display: block; margin-bottom: 5px; }
+  .gang-grid-item .gang-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .gang-grid-item .gang-row input {
+    flex: 1; min-width: 32px; border: none; border-top: 1.5px solid var(--border);
+    border-bottom: 1.5px solid var(--border); border-radius: 0;
+    text-align: center; padding: 4px; font-size: 0.92rem; font-weight: 700;
+  }
+  .gang-grid-item .gang-row .btn-sm:disabled {
     background: #ccc !important; color: #888 !important; cursor: not-allowed; opacity: 0.5;
+  }
+  .win-summary {
+    margin-top: 10px; padding: 9px 11px; border-radius: 9px;
+    background: linear-gradient(135deg, #1e7a3e, #145a32); color: #fff;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .win-summary .ws-title { font-size: 0.78rem; opacity: 0.85; }
+  .win-summary .ws-total { font-size: 1.35rem; font-weight: 700; color: var(--gold-light); }
+  .win-summary .ws-parts { font-size: 0.72rem; opacity: 0.9; line-height: 1.5; width: 100%; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 6px; }
+  .divider { margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 12px; }
+  .mini-title {
+    font-size: 0.84rem; font-weight: 700; color: var(--dark-green);
+    display: flex; align-items: center; gap: 5px; margin-bottom: 9px;
   }
   .radio-group { display: flex; flex-wrap: wrap; gap: 8px; }
   .radio-item { flex: 1; min-width: 60px; cursor: pointer; }
-  .radio-item.disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+  .radio-item.disabled { opacity: 0.38; cursor: not-allowed; pointer-events: none; }
   .radio-item input { display: none; }
   .radio-item span {
-    display: block; text-align: center; padding: 8px 4px;
-    border: 2px solid var(--border); border-radius: 8px;
-    font-size: 0.88rem; background: #fff; color: var(--text-light); transition: all 0.15s;
+    display: block; text-align: center; padding: 9px 4px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 0.86rem; background: #fff; color: var(--text-light); transition: all 0.15s;
   }
   .radio-item input:checked + span { border-color: var(--red); background: var(--red); color: #fff; font-weight: 700; }
-  .loser-row {
-    background: var(--card-dark); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+  .reason-tip {
+    display: none; margin-top: 8px; padding: 7px 10px; border-radius: 7px;
+    background: #fff6dc; border: 1px solid #f0c36d; color: #7a5b12; font-size: 0.76rem; line-height: 1.5;
   }
-  .loser-row .loser-title { font-size: 0.85rem; font-weight: 700; color: var(--dark-green); margin-bottom: 8px; }
+  .reason-tip.show { display: block; }
+  .loser-row {
+    background: var(--card-dark); border-radius: 11px; padding: 11px 12px; margin-bottom: 10px;
+    border: 1px solid rgba(0,0,0,0.04);
+  }
+  .loser-row .loser-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .loser-row .loser-title { font-size: 0.88rem; font-weight: 700; color: var(--dark-green); }
+  .loser-badge {
+    font-size: 0.72rem; font-weight: 700; color: var(--red);
+    background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 2px 9px;
+  }
   .loser-row .sub-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .sub-row .radio-item span { font-size: 0.8rem; padding: 6px 4px; }
+  .sub-row .radio-item span { font-size: 0.8rem; padding: 7px 4px; }
   .loser-gang-section { margin-top: 8px; }
-  .loser-gang-section .loser-gang-title { font-size: 0.78rem; color: var(--text-light); margin-bottom: 6px; }
-  .loser-gang-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
-  .loser-gang-row .lg-label { font-size: 0.78rem; color: var(--text-light); width: 56px; }
-  .loser-gang-row .lg-input-wrap { display: flex; align-items: center; gap: 4px; }
+  .loser-gang-section .loser-gang-title { font-size: 0.76rem; color: var(--text-light); margin-bottom: 6px; }
+  .loser-gang-row { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .loser-gang-row .lg-label { font-size: 0.78rem; color: var(--text-light); width: 68px; flex-shrink: 0; }
+  .loser-gang-row .lg-input-wrap { display: flex; align-items: center; gap: 5px; }
   .loser-gang-row input.lg-count {
     width: 36px; text-align: center; padding: 4px 2px;
     border: 1.5px solid var(--border); border-radius: 6px;
-    font-size: 0.85rem;
+    font-size: 0.88rem; font-weight: 700; background: #fff;
     -moz-appearance: textfield;
   }
   .loser-gang-row input.lg-count::-webkit-outer-spin-button,
   .loser-gang-row input.lg-count::-webkit-inner-spin-button { -webkit-appearance: none; }
   .loser-gang-row .btn-xs {
-    width: 22px; height: 22px; border: none; border-radius: 4px;
-    font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    width: 27px; height: 27px; border: none; border-radius: 5px;
+    font-size: 0.9rem; font-weight: 700; cursor: pointer;
     background: var(--dark-green); color: #fff;
     display: flex; align-items: center; justify-content: center; user-select: none;
   }
-  .loser-gang-row .btn-xs.minus { background: #aaa; }
-  .result-card {
-    background: linear-gradient(135deg, var(--dark-green), #145a32);
-    color: #fff; border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+  .loser-gang-row .btn-xs.minus { background: #9c988e; }
+  .loser-gang-row .btn-xs:disabled { background: #ccc !important; color: #888 !important; cursor: not-allowed; opacity: 0.5; }
+  .skip-banner {
+    display: none; margin-top: 8px; padding: 6px 10px; border-radius: 7px;
+    background: #e8e3d5; color: var(--text-light); font-size: 0.76rem; text-align: center;
   }
-  .result-winner { text-align: center; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.3); }
-  .result-winner .label { font-size: 0.85rem; opacity: 0.8; }
-  .result-winner .count { font-size: 2.2rem; font-weight: 700; color: var(--gold); }
-  .result-winner .amount { font-size: 1.1rem; color: #ffd700; }
+  .loser-row.skip .loser-gang-section, .loser-row.skip .sub-row { display: none; }
+  .loser-row.skip .skip-banner { display: block; }
+  .result-card {
+    background: linear-gradient(135deg, var(--dark-green), #10492a);
+    color: #fff; border-radius: var(--radius); padding: 18px; margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .result-winner { text-align: center; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.25); }
+  .result-winner .label { font-size: 0.82rem; opacity: 0.82; }
+  .result-winner .count { font-size: 2.1rem; font-weight: 700; color: var(--gold-light); line-height: 1.25; }
+  .result-winner .amount { font-size: 1.25rem; font-weight: 700; color: #fff; margin-top: 2px; }
   .result-losers { display: flex; flex-direction: column; gap: 8px; }
   .result-loser-item {
-    background: rgba(255,255,255,0.12); border-radius: 8px;
-    padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.12); border-radius: 9px;
+    padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
   .result-loser-item .name { font-size: 0.9rem; font-weight: 600; }
+  .result-loser-item .pay { font-size: 1.1rem; font-weight: 700; color: var(--gold-light); }
   .result-loser-item .nums { text-align: right; }
-  .result-loser-item .count-line { font-size: 0.9rem; }
-  .result-loser-item .amount-line { font-size: 0.85rem; color: #ffd700; }
-  .result-loser-item .extra-line { font-size: 0.8rem; color: #ff6b6b; margin-top: 2px; }
-  .result-loser-item.bei { border: 1.5px solid #ff6b6b; }
+  .result-loser-item .count-line { font-size: 0.78rem; opacity: 0.85; }
+  .result-loser-item .extra-line { font-size: 0.76rem; color: #ffb3b3; margin-top: 2px; }
+  .result-loser-item.bei { border: 1.5px solid #ff8a8a; background: rgba(192,57,43,0.25); }
+  .result-loser-item.skip { opacity: 0.6; }
   .note-card {
-    background: #fff3cd; border: 1.5px solid #ffc107;
-    border-radius: var(--radius); padding: 10px 14px;
-    font-size: 0.82rem; color: #856404; line-height: 1.6;
+    background: #fff6dc; border: 1.5px solid #f0c36d;
+    border-radius: 10px; padding: 10px 12px;
+    font-size: 0.78rem; color: #7a5b12; line-height: 1.6;
   }
   .note-card strong { color: var(--red); }
   .calc-btn {
     position: fixed; bottom: 0; left: 0; right: 0;
-    padding: 12px 16px; background: var(--card);
-    box-shadow: 0 -2px 10px rgba(0,0,0,0.2); z-index: 100;
+    padding: 10px 16px 12px; background: var(--card);
+    box-shadow: 0 -3px 14px rgba(0,0,0,0.22); z-index: 100;
   }
+  .calc-btn-inner { max-width: 480px; margin: 0 auto; }
+  .dirty-hint {
+    display: none; text-align: center; font-size: 0.74rem; color: var(--red);
+    margin-bottom: 6px; font-weight: 600;
+  }
+  .dirty-hint.show { display: block; }
+  .calc-actions { display: flex; gap: 8px; }
   .calc-btn button {
-    width: 100%; padding: 14px; background: var(--red); color: #fff;
-    border: none; border-radius: 10px;
-    font-size: 1.05rem; font-weight: 700; cursor: pointer; letter-spacing: 2px;
+    border: none; border-radius: 10px; font-weight: 700; cursor: pointer;
+  }
+  #calcBtn {
+    flex: 1; padding: 13px; background: var(--red); color: #fff;
+    font-size: 1.02rem; letter-spacing: 1.5px;
+  }
+  #copyBtn {
+    padding: 13px 14px; background: var(--dark-green); color: #fff; font-size: 0.86rem;
   }
   .calc-btn button:active { transform: scale(0.98); }
   .result-section { display: none; }
   .result-section.show { display: block; }
   .hidden-section { display: none; }
   .gang-calc-hint { font-size: 0.75rem; color: var(--text-light); margin-top: 4px; }
-  .gang-calc-hint span { color: var(--red); font-weight: 700; }
-  .summary-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .tag { padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+  .summary-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { padding: 4px 10px; border-radius: 20px; font-size: 0.76rem; font-weight: 600; }
   .tag.ding { background: #e74c3c; color: #fff; }
   .tag.bei { background: #9b59b6; color: #fff; }
   .tag.feng { background: #3498db; color: #fff; }
   .tag.gang { background: #f39c12; color: #fff; }
-  .gang-count-total { text-align: right; font-size: 0.8rem; color: var(--red); font-weight: 700; margin-top: 4px; }
-  @media (min-width: 480px) {
-    .card { max-width: 480px; margin: 0 auto 12px; }
-    .calc-btn { max-width: 480px; left: 50%; transform: translateX(-50%); }
+  .gang-count-total { text-align: right; font-size: 0.78rem; color: var(--red); font-weight: 700; margin-top: 5px; }
+  .verify-list { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; }
+  .verify-row {
+    display: flex; justify-content: space-between; gap: 8px;
+    font-size: 0.78rem; color: var(--text-light);
+    background: rgba(30,122,62,0.06); border-radius: 6px; padding: 5px 9px;
   }
+  .verify-row .ok { color: var(--dark-green); font-weight: 700; }
+  .verify-row .bad { color: var(--red); font-weight: 700; }
+  .footer-link {
+    text-align: center; padding: 18px 0 8px; font-size: 0.76rem; color: rgba(255,255,255,0.45);
+  }
+  .footer-link a { color: inherit; text-decoration: none; }
 </style>
 </head>
 <body>
 
-<h1>🀄 痞子杠 计算器</h1>
+<div class="app">
+<div class="app-header">
+  <div>
+    <h1>🀄 麻城痞子杠 计算器</h1>
+    <div class="sub">按痞数查表 · 自动算金顶与被闭</div>
+  </div>
+  <button class="btn-reset" onclick="resetAll()">↺ 重置</button>
+</div>
 
-<!-- ===== 底价 ===== -->
+<!-- ===== 01 底价 ===== -->
 <div class="card">
-  <div class="section-title"><span class="icon">💰</span>底价设置</div>
+  <div class="section-title"><span class="section-num">01</span><span class="icon">💰</span>底价设置</div>
   <div class="input-row">
-    <label>底价（元）</label>
+    <label>底价（元，5的倍数）</label>
     <div style="display:flex;align-items:center;gap:8px;">
-      <input type="number" id="basePrice" value="5" min="1" step="1" style="width:70px;padding:6px 8px;border:1.5px solid #ccc;border-radius:8px;font-size:0.95rem;text-align:center;">
+      <input type="number" id="basePrice" value="5" min="5" step="5" oninput="refreshPriceStrip();markDirty()">
       <span class="unit">元</span>
     </div>
   </div>
-  <div style="font-size:0.8rem;color:var(--text-light);margin-top:4px;">
-    常用：
-    <button onclick="document.getElementById('basePrice').value=5" style="background:none;border:1px solid #ccc;border-radius:4px;padding:2px 8px;cursor:pointer;font-size:0.78rem;">5元</button>
-    <button onclick="document.getElementById('basePrice').value=10" style="background:none;border:1px solid #ccc;border-radius:4px;padding:2px 8px;cursor:pointer;font-size:0.78rem;">10元</button>
+  <div class="quick-row">
+    <span class="quick-label">常用：</span>
+    <button class="quick-btn" onclick="setBasePrice(5)">5元</button>
+    <button class="quick-btn" onclick="setBasePrice(10)">10元</button>
+    <button class="quick-btn" onclick="setBasePrice(15)">15元</button>
+    <button class="quick-btn" onclick="setBasePrice(20)">20元</button>
   </div>
-  <div id="priceTableHint" style="font-size:0.78rem;color:var(--text-light);margin-top:6px;"></div>
+  <div class="price-strip" id="priceStrip"></div>
 </div>
 
-<!-- ===== 赢家开口 ===== -->
+<!-- ===== 02 赢家开口 ===== -->
 <div class="card">
-  <div class="section-title"><span class="icon">🏆</span>赢家是否开口</div>
+  <div class="section-title"><span class="section-num">02</span><span class="icon">🏆</span>赢家是否开口</div>
   <div class="radio-group" id="winnerKaiGroup">
     <label class="radio-item"><input type="radio" name="winnerKai" value="kai" checked><span>已开口</span></label>
     <label class="radio-item"><input type="radio" name="winnerKai" value="weikai"><span>未开口</span></label>
   </div>
 </div>
 
-<!-- ===== 胡牌方式 ===== -->
+<!-- ===== 03 胡牌方式 ===== -->
 <div class="card">
-  <div class="section-title"><span class="icon">🎯</span>胡牌方式</div>
+  <div class="section-title"><span class="section-num">03</span><span class="icon">🎯</span>胡牌方式</div>
   <div class="radio-group">
     <label class="radio-item"><input type="radio" name="hupaiType" value="zimohu_dahu" checked><span>自摸(大)</span></label>
     <label class="radio-item"><input type="radio" name="hupaiType" value="zimohu_xiaohu"><span>自摸(小)</span></label>
     <label class="radio-item"><input type="radio" name="hupaiType" value="dianpao_dahu"><span>点炮(大)</span></label>
     <label class="radio-item"><input type="radio" name="hupaiType" value="dianpao_xiaohu"><span>点炮(小)</span></label>
   </div>
-  <div style="font-size:0.78rem;color:var(--text-light);margin-top:8px;">
-    💡 自摸(大/小)：全员支付；点炮(大)：全员支付；点炮(小)：仅一人支付
+  <div class="reason-tip" id="hupaiReason"></div>
+  <div style="font-size:0.74rem;color:var(--text-light);margin-top:8px;line-height:1.5;">
+    💡 自摸(大/小)、点炮(大)：三家均支付；点炮(小)：仅点炮人支付，一律不金顶
   </div>
 </div>
 
-<!-- ===== 赢家杠牌 ===== -->
+<!-- ===== 04 赢家杠牌 ===== -->
 <div class="card">
-  <div class="section-title"><span class="icon">🔴</span>赢家杠牌（明杠1痞/暗杠2痞/痞子杠1痞/癞子杠2痞）</div>
+  <div class="section-title"><span class="section-num">04</span><span class="icon">🔴</span>赢家杠牌</div>
   <div class="gang-grid" id="winnerGangGrid">
     <div class="gang-grid-item">
-      <label>明杠（冲/蓄杠）</label>
+      <label>明杠（冲/蓄杠）+1痞</label>
       <div class="gang-row">
         <button class="btn-sm minus" onclick="changeCount('w_ming',-1)">−</button>
         <input type="number" id="w_ming" value="0" min="0" max="9" readonly>
@@ -245,7 +326,7 @@
       </div>
     </div>
     <div class="gang-grid-item">
-      <label>暗杠</label>
+      <label>暗杠 +2痞</label>
       <div class="gang-row">
         <button class="btn-sm minus" onclick="changeCount('w_an',-1)">−</button>
         <input type="number" id="w_an" value="0" min="0" max="9" readonly>
@@ -253,7 +334,7 @@
       </div>
     </div>
     <div class="gang-grid-item">
-      <label>痞子杠</label>
+      <label>痞子杠 +1痞</label>
       <div class="gang-row">
         <button class="btn-sm minus" onclick="changeCount('w_pizi',-1)">−</button>
         <input type="number" id="w_pizi" value="0" min="0" max="9" readonly>
@@ -261,7 +342,7 @@
       </div>
     </div>
     <div class="gang-grid-item">
-      <label>癞子杠</label>
+      <label>癞子杠 +2痞</label>
       <div class="gang-row">
         <button class="btn-sm minus" onclick="changeCount('w_laizi',-1)">−</button>
         <input type="number" id="w_laizi" value="0" min="0" max="9" readonly>
@@ -269,32 +350,30 @@
       </div>
     </div>
   </div>
-  <div class="gang-count-total" id="winnerGangCountHint">赢家杠牌总痞数：<span id="winnerGangCountVal">0</span>痞</div>
-  <div style="margin-top:14px; border-top:1px dashed #ccc; padding-top:12px;">
-    <div class="section-title" style="font-size:0.82rem;border-bottom:none;padding-bottom:0;margin-bottom:8px;">
-      <span class="icon">⚡</span>赢家胡牌类型 & 特殊
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-      <div class="radio-group" style="flex:1;min-width:120px;">
-        <label class="radio-item"><input type="radio" name="yingRuan" value="ying" checked><span>硬胡</span></label>
-        <label class="radio-item"><input type="radio" name="yingRuan" value="ruan"><span>软胡</span></label>
-      </div>
+  <div class="win-summary" id="winSummary">
+    <span class="ws-title">赢家合计痞数 W</span>
+    <span class="ws-total"><span id="winnerGangCountVal">0</span> 痞</span>
+    <div class="ws-parts" id="winParts"></div>
+  </div>
+  <div class="divider">
+    <div class="mini-title"><span>⚡</span>赢家胡牌类型 &amp; 特殊</div>
+    <div class="radio-group" style="margin-bottom:8px;">
+      <label class="radio-item"><input type="radio" name="yingRuan" value="ying" checked><span>硬胡 +1痞</span></label>
+      <label class="radio-item"><input type="radio" name="yingRuan" value="ruan"><span>软胡</span></label>
     </div>
     <div class="radio-group">
-      <label class="radio-item"><input type="checkbox" id="gangShangKaiHua"><span style="font-size:0.82rem;padding:6px 8px;">🌸 杠上开花 +1痞</span></label>
-      <label class="radio-item"><input type="checkbox" id="fengFan"><span style="font-size:0.82rem;padding:6px 8px;">🌪️ 风番触发 ×2</span></label>
+      <label class="radio-item"><input type="checkbox" id="gangShangKaiHua"><span style="font-size:0.8rem;padding:8px 6px;">🌸 杠上开花 +1痞</span></label>
+      <label class="radio-item"><input type="checkbox" id="fengFan"><span style="font-size:0.8rem;padding:8px 6px;">🌪️ 风番 ×2</span></label>
     </div>
   </div>
 </div>
 
-<!-- ===== 输家信息 ===== -->
+<!-- ===== 05 输家信息 ===== -->
 <div class="card">
-  <div class="section-title"><span class="icon">👥</span>输家开口 & 杠牌（用于计算各自痞子数）</div>
-  <div id="loserSection">
-    <!-- 动态生成 -->
-  </div>
-  <div class="note-card" style="margin-top:10px;">
-    💡 <strong>被闭条件：</strong>胡金顶（三家应付金额全部封顶）+ 1个或以上输家未开口
+  <div class="section-title"><span class="section-num">05</span><span class="icon">👥</span>输家开口 &amp; 杠牌</div>
+  <div id="loserSection"></div>
+  <div class="note-card" style="margin-top:6px;">
+    💡 <strong>被闭条件：</strong>胡金顶（三家应付金额全部封顶）+ 1个或以上输家未开口；被闭每家额外付「底价 × 被闭家数」
   </div>
 </div>
 
@@ -312,18 +391,30 @@
   <div class="card">
     <div class="section-title"><span class="icon">📋</span>触发说明</div>
     <div class="summary-tags" id="summaryTags"></div>
-    <div id="beiDetail" style="display:none;margin-top:8px;font-size:0.82rem;color:#856404;background:#fff3cd;padding:8px 12px;border-radius:8px;"></div>
-    <div id="priceTableResult" style="display:none;margin-top:8px;font-size:0.78rem;color:var(--text-light);"></div>
+    <div id="beiDetail" style="display:none;margin-top:9px;font-size:0.8rem;color:#7a5b12;background:#fff6dc;border:1px solid #f0c36d;padding:8px 11px;border-radius:8px;line-height:1.5;"></div>
+    <div id="priceTableResult" style="display:none;margin-top:9px;font-size:0.76rem;color:var(--text-light);line-height:1.5;"></div>
   </div>
 
   <div class="card">
-    <div class="section-title"><span class="icon">✅</span>验算</div>
-    <div id="verifyText" style="font-size:0.9rem;color:var(--dark-green);text-align:center;"></div>
+    <div class="section-title"><span class="icon">✅</span>对账校验</div>
+    <div id="verifyText" style="font-size:0.86rem;color:var(--dark-green);font-weight:700;"></div>
+    <div class="verify-list" id="verifyList"></div>
   </div>
 </div>
 
 <div class="calc-btn">
-  <button onclick="calculate()" id="calcBtn">🧮 计算结果</button>
+  <div class="calc-btn-inner">
+    <div class="dirty-hint" id="dirtyHint">参数已变更，请重新计算结果</div>
+    <div class="calc-actions">
+      <button onclick="calculate()" id="calcBtn">🧮 计算结果</button>
+      <button onclick="copyResult()" id="copyBtn">📋 复制</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer-link">
+  <a href="https://magiclyshow.github.io/mahjong-calculator/" target="_blank">🀄 麻城痞子杠计算器 · 在线版</a>
+</div>
 </div>
 
 <script>
@@ -396,6 +487,7 @@ function changeCount(id, delta) {
   val = Math.max(0, Math.min(9, val + delta));
   input.value = val;
   updateWinnerGangHint();
+  markDirty();
 }
 
 function changeLoserGang(loserKey, gangType, delta) {
@@ -405,11 +497,22 @@ function changeLoserGang(loserKey, gangType, delta) {
   val = Math.max(0, Math.min(9, val + delta));
   input.value = val;
   updateLoserGangHint(loserKey);
+  markDirty();
 }
 
 function updateWinnerGangHint() {
+  var g = getWinnerGang_raw();
   var c = getWinnerCount();
   document.getElementById('winnerGangCountVal').textContent = c;
+  var parts = [];
+  if (g.dahu) parts.push('大胡 +1');
+  if (g.ying) parts.push('硬胡 +1');
+  if (g.ming) parts.push('明杠 +' + g.ming);
+  if (g.an) parts.push('暗杠 +' + (g.an * 2));
+  if (g.pizi) parts.push('痞子杠 +' + g.pizi);
+  if (g.laizi) parts.push('癞子杠 +' + (g.laizi * 2));
+  if (g.gskh) parts.push('杠上开花 +1');
+  document.getElementById('winParts').textContent = '构成：' + (parts.join(' · ') || '无加成') + ' = ' + c + '痞';
 }
 
 function updateLoserGangHint(loserKey) {
@@ -417,13 +520,9 @@ function updateLoserGangHint(loserKey) {
   if (!hint) return;
   var total = getLoserCount(loserKey);
   hint.textContent = '杠牌痞数：' + total + '痞';
+  var badge = document.getElementById('lg_badge_' + loserKey);
+  if (badge) badge.textContent = '自身 ' + total + ' 痞';
 }
-
-// 初始化
-document.getElementById('w_ming').addEventListener('input', updateWinnerGangHint);
-document.getElementById('w_an').addEventListener('input', updateWinnerGangHint);
-document.getElementById('w_pizi').addEventListener('input', updateWinnerGangHint);
-document.getElementById('w_laizi').addEventListener('input', updateWinnerGangHint);
 
 // ====== 胡牌方式监听 ======
 document.querySelectorAll('input[name="hupaiType"]').forEach(function(r) {
@@ -431,23 +530,19 @@ document.querySelectorAll('input[name="hupaiType"]').forEach(function(r) {
     updateWinnerMingGang();
     updateDianpaoOption();
     updateLoserRowsVisibility();
+    updateWinnerGangHint();
+    markDirty();
   });
 });
 
-// ====== 点炮小胡时灰掉输家2、3 ======
+// ====== 点炮小胡时折叠输家2、3 ======
 function updateLoserRowsVisibility() {
   var hupaiType = document.querySelector('input[name="hupaiType"]:checked').value;
   var isDianpaoXiaohu = (hupaiType === 'dianpao_xiaohu');
   ['xian2', 'xian3'].forEach(function(key) {
     var row = document.getElementById('loser_row_' + key);
     if (!row) return;
-    if (isDianpaoXiaohu) {
-      row.style.opacity = '0.4';
-      row.style.pointerEvents = 'none';
-    } else {
-      row.style.opacity = '1';
-      row.style.pointerEvents = 'auto';
-    }
+    row.classList.toggle('skip', isDianpaoXiaohu);
   });
 }
 
@@ -493,6 +588,13 @@ function updateDianpaoOption() {
       if (labelEl) labelEl.classList.remove('disabled');
     }
   });
+  var reason = document.getElementById('hupaiReason');
+  if (weikai) {
+    reason.textContent = 'ℹ️ 赢家未开口，只能自摸（点炮与明杠已灰化）';
+    reason.classList.add('show');
+  } else {
+    reason.classList.remove('show');
+  }
 }
 
 // 开口状态变化时刷新明杠/点炮选项
@@ -500,7 +602,13 @@ document.querySelectorAll('input[name="winnerKai"]').forEach(function(r) {
   r.addEventListener('change', function() {
     updateWinnerMingGang();
     updateDianpaoOption();
+    markDirty();
   });
+});
+
+// 硬胡/软胡、特殊项变化实时刷新痞数
+document.querySelectorAll('input[name="yingRuan"], #gangShangKaiHua, #fengFan').forEach(function(el) {
+  el.addEventListener('change', function() { updateWinnerGangHint(); markDirty(); });
 });
 
 // ====== 动态生成输家信息 ======
@@ -514,12 +622,15 @@ var GANG_TYPES = [
 function buildLoserSection() {
   var container = document.getElementById('loserSection');
   var losers = ['xian1','xian2','xian3'];
-  var nameMap = {zhuang:'赢家', xian1:'输家1', xian2:'输家2', xian3:'输家3'};
+  var nameMap = {xian1:'输家1', xian2:'输家2', xian3:'输家3'};
   container.innerHTML = losers.map(function(key) {
     return '<div class="loser-row" id="loser_row_' + key + '">' +
-      '<div class="loser-title">' + nameMap[key] + '</div>' +
+      '<div class="loser-head">' +
+        '<div class="loser-title">' + nameMap[key] + '</div>' +
+        '<div class="loser-badge" id="lg_badge_' + key + '">自身 0 痞</div>' +
+      '</div>' +
       '<div class="sub-row">' +
-        '<span style="font-size:0.85rem;">是否开口：</span>' +
+        '<span style="font-size:0.82rem;">是否开口：</span>' +
         '<div class="radio-group" style="flex:1;">' +
           '<label class="radio-item">' +
             '<input type="radio" name="loser_' + key + '_kai" value="kai" checked>' +
@@ -537,20 +648,22 @@ function buildLoserSection() {
           return '<div class="loser-gang-row">' +
             '<div class="lg-label">' + g.label + '</div>' +
             '<div class="lg-input-wrap">' +
-              '<button class="btn-xs minus" id="lg_btn_minus_' + key + '_' + g.key + '" onclick="changeLoserGang(\'' + key + '\',\'' + g.key + '\',-1)">−</button>' +
+              '<button class="btn-xs minus" onclick="changeLoserGang(\'' + key + '\',\'' + g.key + '\',-1)">−</button>' +
               '<input type="number" class="lg-count" id="lg_' + key + '_' + g.key + '" value="0" min="0" max="9" readonly>' +
-              '<button class="btn-xs" id="lg_btn_plus_' + key + '_' + g.key + '" onclick="changeLoserGang(\'' + key + '\',\'' + g.key + '\',1)">+</button>' +
+              '<button class="btn-xs" onclick="changeLoserGang(\'' + key + '\',\'' + g.key + '\',1)">+</button>' +
             '</div>' +
           '</div>';
         }).join('') +
-        '<div class="gang-count-total" id="lg_hint_' + key + '" style="text-align:right;font-size:0.78rem;color:var(--red);font-weight:700;">杠牌痞数：0痞</div>' +
+        '<div class="gang-count-total" id="lg_hint_' + key + '">杠牌痞数：0痞</div>' +
       '</div>' +
+      '<div class="skip-banner">点炮(小)：' + nameMap[key] + '不参与本局结算</div>' +
     '</div>';
   }).join('');
   setupLoserKaiListeners();
   updateWinnerMingGang();
   updateDianpaoOption();
   updateLoserRowsVisibility();
+  updateWinnerGangHint();
 }
 
 buildLoserSection();
@@ -563,7 +676,6 @@ function setupLoserKaiListeners() {
       r.addEventListener('change', function() {
         var weikai = document.querySelector('input[name="loser_' + key + '_kai"]:checked').value === 'weikai';
         var mingInput = document.getElementById('lg_' + key + '_ming');
-        // 找到明杠所在行，禁用该行所有.btn-xs
         var row = mingInput ? mingInput.closest('.loser-gang-row') : null;
         var btns = row ? row.querySelectorAll('.btn-xs') : [];
         if (weikai) {
@@ -577,10 +689,100 @@ function setupLoserKaiListeners() {
           btns.forEach(function(b) { b.disabled = false; b.style.opacity = '1'; b.style.pointerEvents = 'auto'; });
         }
         updateLoserGangHint(key);
+        markDirty();
       });
     });
   });
 }
+
+// ====== UI 辅助：底价条 / 变更提示 / 重置 / 复制 ======
+function normBasePrice(raw) {
+  var v = parseInt(raw, 10);
+  if (isNaN(v) || v < 5) v = 5;
+  return Math.max(5, Math.round(v / 5) * 5);
+}
+
+function refreshPriceStrip() {
+  var bp = normBasePrice(document.getElementById('basePrice').value);
+  var table = getPriceTable(bp);
+  document.getElementById('priceStrip').innerHTML = table.map(function(t) {
+    return '<div class="price-cell' + (t.count === 3 ? ' cap' : '') + '">' +
+      '<div class="p-count">' + (t.count === 0 ? '口对口' : t.count + '痞') + '</div>' +
+      '<div class="p-amount">' + t.amount + '元</div></div>';
+  }).join('');
+  document.querySelectorAll('.quick-btn').forEach(function(b) {
+    b.classList.toggle('active', parseInt(b.textContent, 10) === bp);
+  });
+}
+
+function setBasePrice(v) {
+  document.getElementById('basePrice').value = v;
+  refreshPriceStrip();
+  markDirty();
+}
+
+function markDirty() {
+  document.getElementById('dirtyHint').classList.add('show');
+}
+
+function clearDirty() {
+  document.getElementById('dirtyHint').classList.remove('show');
+}
+
+function resetAll() {
+  document.getElementById('basePrice').value = 5;
+  document.querySelector('input[name="winnerKai"][value="kai"]').checked = true;
+  document.querySelector('input[name="hupaiType"][value="zimohu_dahu"]').checked = true;
+  document.querySelector('input[name="yingRuan"][value="ying"]').checked = true;
+  document.getElementById('gangShangKaiHua').checked = false;
+  document.getElementById('fengFan').checked = false;
+  ['w_ming','w_an','w_pizi','w_laizi'].forEach(function(id) {
+    document.getElementById(id).value = 0;
+  });
+  ['xian1','xian2','xian3'].forEach(function(key) {
+    document.querySelector('input[name="loser_' + key + '_kai"][value="kai"]').checked = true;
+    GANG_TYPES.forEach(function(g) {
+      document.getElementById('lg_' + key + '_' + g.key).value = 0;
+    });
+    updateLoserGangHint(key);
+    var mingInput = document.getElementById('lg_' + key + '_ming');
+    var row = mingInput.closest('.loser-gang-row');
+    row.querySelectorAll('.btn-xs').forEach(function(b) {
+      b.disabled = false; b.style.opacity = '1'; b.style.pointerEvents = 'auto';
+    });
+    mingInput.disabled = false; mingInput.style.opacity = '1';
+  });
+  updateWinnerMingGang();
+  updateDianpaoOption();
+  updateLoserRowsVisibility();
+  updateWinnerGangHint();
+  refreshPriceStrip();
+  clearDirty();
+  document.getElementById('resultSection').classList.remove('show');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+var lastResultText = '';
+function copyResult() {
+  if (!lastResultText) { alert('请先点击「计算结果」'); return; }
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = lastResultText;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); alert('结算结果已复制'); }
+    catch (e) { alert('复制失败，请手动长按选择'); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lastResultText).then(function() {
+      alert('结算结果已复制');
+    }).catch(fallback);
+  } else { fallback(); }
+}
+
+refreshPriceStrip();
 
   // ====== 计算引擎 ======
 function getLoserList() {
@@ -590,7 +792,11 @@ function getWinnerName() { return '赢家'; }
 function getLoserName(key) { return {xian1:'输家1',xian2:'输家2',xian3:'输家3'}[key]; }
 
 function calculate() {
-  var basePrice  = parseInt(document.getElementById('basePrice').value) || 5;
+  // 底价限定为5的倍数（玩法规则）：非法/负数回填为5，其余就近取整到5的倍数
+  var rawPrice = parseInt(document.getElementById('basePrice').value, 10);
+  if (isNaN(rawPrice) || rawPrice < 5) rawPrice = 5;
+  var basePrice = Math.max(5, Math.round(rawPrice / 5) * 5);
+  document.getElementById('basePrice').value = basePrice;
   var hupaiType  = document.querySelector('input[name="hupaiType"]:checked').value;
   var fengFan    = document.getElementById('fengFan').checked;
   var loserList  = getLoserList();
@@ -624,12 +830,12 @@ function calculate() {
   }
 
   // 金顶判断：三个输家应付金额（含未开口降档后）都达到封顶金额
-  // 大胡小胡均可触发，只要痞杠够多能封顶
+  // 大胡小胡均可触发，只要痞杠够多能封顶；点炮(小)一律不金顶（用户确认规则）
   var isJinding = false;
   var allCap = loserList.every(function(k) {
     return loserBaseAmounts[k] >= capAmount;
   });
-  if (allCap) isJinding = true;
+  if (allCap && !isDianpaoXiaohu) isJinding = true;
 
   // 被闭：金顶 + 有未开口输家（自摸点炮均可，只要胡金顶就触发）
   var beiLosers = [];
@@ -656,6 +862,8 @@ function calculate() {
   var winnerFinalAmount = loserList.reduce(function(s, k) { return s + loserFinalAmounts[k]; }, 0);
 
   // ====== 渲染 ======
+  refreshPriceStrip();
+  clearDirty();
   document.getElementById('resultSection').classList.add('show');
 
   document.getElementById('winnerName').textContent = getWinnerName();
@@ -666,14 +874,13 @@ function calculate() {
     var Lk = getLoserCount(k);
     var isBei = beiLosers.indexOf(k) >= 0;
     var displayAmount = loserFinalAmounts[k];
-    // 点炮小胡时，输家2/3显示"不参与"，输家1显示实际金额
-    var countLine = '自身' + Lk + '痞，付 ' + displayAmount + '元';
-    if (isDianpaoXiaohu && k !== 'xian1') {
-      countLine = '不参与点炮(小)结算';
-    }
-    return '<div class="result-loser-item' + (isBei ? ' bei' : '') + '">' +
+    var skip = isDianpaoXiaohu && k !== 'xian1';
+    var countLine = '自身 ' + Lk + '痞 · 付 ' + displayAmount + '元';
+    if (skip) countLine = '不参与点炮(小)结算';
+    return '<div class="result-loser-item' + (isBei ? ' bei' : '') + (skip ? ' skip' : '') + '">' +
       '<div class="name">' + getLoserName(k) + '</div>' +
       '<div class="nums">' +
+        '<div class="pay">' + (skip ? '—' : displayAmount + '元') + '</div>' +
         '<div class="count-line">' + countLine + '</div>' +
         (isBei ? '<div class="extra-line">⚠️ 被闭 +' + (basePrice * beiCount) + '元</div>' : '') +
       '</div>' +
@@ -690,7 +897,7 @@ function calculate() {
   if (hupaiType === 'dianpao_dahu') tags.push('<span class="tag gang">点炮(大)</span>');
   if (hupaiType === 'dianpao_xiaohu') tags.push('<span class="tag gang">点炮(小)</span>');
   if (document.getElementById('gangShangKaiHua').checked) tags.push('<span class="tag gang">杠上开花</span>');
-  if (tags.length === 0) tags.push('<span style="color:#aaa;font-size:0.82rem;">无特殊触发</span>');
+  if (tags.length === 0) tags.push('<span style="color:#aaa;font-size:0.78rem;">无特殊触发</span>');
   document.getElementById('summaryTags').innerHTML = tags.join('');
 
   // 被闭详情
@@ -710,22 +917,93 @@ function calculate() {
     '📊 当前价格表（底价' + basePrice + '元）：' +
     table.map(function(t) { return ' ' + t.count + '痞=' + t.amount + '元'; }).join('，');
 
-  // 验算
+  // ====== 独立对账校验：从 DOM 原始输入重新独立计算一遍，逐项比对 ======
+  var check = independentCalc();
+  var legalAmounts = table.map(function(t) { return t.amount; });
+  var checkRows = [];
+  var allOk = true;
+  loserList.forEach(function(k) {
+    var base = loserBaseAmounts[k];
+    var fengPart = base * (fengFan ? 2 : 1);
+    var beiPart = (beiLosers.indexOf(k) >= 0) ? basePrice * beiCount : 0;
+    var recomputed = fengPart + beiPart;
+    var baseLegal = legalAmounts.indexOf(base) >= 0 || (isDianpaoXiaohu && k !== 'xian1' && base === 0);
+    var amountOk = Math.abs(recomputed - loserFinalAmounts[k]) < 0.01
+                && Math.abs(check.final[k] - loserFinalAmounts[k]) < 0.01
+                && baseLegal && Number.isInteger(recomputed);
+    if (!amountOk) allOk = false;
+    var expr = base + '×' + (fengFan ? '2' : '1') + (beiPart ? '+' + beiPart : '') + '=' + recomputed;
+    checkRows.push('<div class="verify-row"><span>' + getLoserName(k) + ' ' + expr + '</span>' +
+      '<span class="' + (amountOk ? 'ok' : 'bad') + '">' + (amountOk ? '✓ 一致' : '✗ 异常') + '</span></div>');
+  });
   var loserSum = loserList.reduce(function(s, k) { return s + loserFinalAmounts[k]; }, 0);
-  var verifyOk = Math.abs(loserSum - winnerFinalAmount) < 0.01;
-  document.getElementById('verifyText').innerHTML = verifyOk
-    ? '✅ 验算通过：赢家赢得 ' + winnerFinalAmount + '元 = 输家总和 ' + loserSum + '元'
-    : '⚠️ 验算异常：赢家 ' + winnerFinalAmount + '元 vs 输家总和 ' + loserSum + '元';
+  var balanceOk = Math.abs(loserSum - winnerFinalAmount) < 0.01
+               && Math.abs(check.winner - winnerFinalAmount) < 0.01
+               && check.jinding === isJinding
+               && check.beiCount === beiCount
+               && check.W === W;
+  if (!balanceOk) allOk = false;
+  document.getElementById('verifyText').innerHTML =
+    (allOk ? '✅ 对账通过' : '⚠️ 对账异常') + '：赢家 ' + winnerFinalAmount + '元 = 输家 ' + loserSum + '元';
+  document.getElementById('verifyList').innerHTML = checkRows.join('');
+
+  // 生成可复制的结算文本
+  var lines = ['🀄 麻城痞子杠结算（底价' + basePrice + '元）',
+    '赢家：' + W + '痞，收 ' + winnerFinalAmount + '元'];
+  loserList.forEach(function(k) {
+    var skip = isDianpaoXiaohu && k !== 'xian1';
+    lines.push(getLoserName(k) + '：' + (skip ? '不参与结算' : '付 ' + loserFinalAmounts[k] + '元' +
+      (beiLosers.indexOf(k) >= 0 ? '（含被闭+' + basePrice * beiCount + '）' : '')));
+  });
+  var tagsText = [];
+  if (isJinding) tagsText.push('金顶');
+  if (beiCount > 0) tagsText.push('被闭' + beiCount + '家');
+  if (fengFan) tagsText.push('风番×2');
+  if (tagsText.length) lines.push('触发：' + tagsText.join('、'));
+  lastResultText = lines.join('\n');
 
   document.getElementById('resultSection').scrollIntoView({behavior:'smooth',block:'start'});
 }
-</script>
 
-<div style="text-align:center;padding:18px 0 8px;font-size:0.78rem;color:#888;">
-  <a href="https://magiclyshow.github.io/mahjong-calculator/" target="_blank"
-     style="color:#888;text-decoration:none;">
-    🀄 麻城痞子杠计算器 · 在线版
-  </a>
-</div>
+// 独立读取 DOM 原始数据重算，用于对账校验（不复用主计算的中间变量）
+function independentCalc() {
+  var bp = normBasePrice(document.getElementById('basePrice').value);
+  var ht = document.querySelector('input[name="hupaiType"]:checked').value;
+  var ff = document.getElementById('fengFan').checked;
+  var isSmall = (ht === 'dianpao_xiaohu');
+  var w = 0;
+  w += (ht === 'zimohu_dahu' || ht === 'dianpao_dahu') ? 1 : 0;
+  w += document.querySelector('input[name="yingRuan"]:checked').value === 'ying' ? 1 : 0;
+  w += (parseInt(document.getElementById('w_ming').value, 10) || 0);
+  w += 2 * (parseInt(document.getElementById('w_an').value, 10) || 0);
+  w += (parseInt(document.getElementById('w_pizi').value, 10) || 0);
+  w += 2 * (parseInt(document.getElementById('w_laizi').value, 10) || 0);
+  w += document.getElementById('gangShangKaiHua').checked ? 1 : 0;
+  var priceTbl = getPriceTable(bp);
+  var cap = priceTbl[3].amount;
+  var keys = ['xian1','xian2','xian3'];
+  var base = {};
+  keys.forEach(function(k, idx) {
+    var kai = document.querySelector('input[name="loser_' + k + '_kai"]:checked').value === 'kai';
+    var lk = 0;
+    ['ming','pizi'].forEach(function(t) { lk += parseInt(document.getElementById('lg_' + k + '_' + t).value, 10) || 0; });
+    ['an','laizi'].forEach(function(t) { lk += 2 * (parseInt(document.getElementById('lg_' + k + '_' + t).value, 10) || 0); });
+    var n = kai ? (w + lk) : Math.max(0, w + lk - 1);
+    base[k] = (isSmall && idx !== 0) ? 0 : priceTbl[Math.min(n, 3)].amount;
+  });
+  var jd = !isSmall && keys.every(function(k) { return base[k] >= cap; });
+  var beiKeys = jd ? keys.filter(function(k) {
+    return document.querySelector('input[name="loser_' + k + '_kai"]:checked').value === 'weikai';
+  }) : [];
+  var final = {};
+  keys.forEach(function(k) {
+    final[k] = base[k] * (ff ? 2 : 1) + (beiKeys.indexOf(k) >= 0 ? bp * beiKeys.length : 0);
+  });
+  return {
+    W: w, jinding: jd, beiCount: beiKeys.length,
+    final: final, winner: keys.reduce(function(s, k) { return s + final[k]; }, 0)
+  };
+}
+</script>
 </body>
 </html>
